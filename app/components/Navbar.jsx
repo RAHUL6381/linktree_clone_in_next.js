@@ -2,7 +2,6 @@ import React from 'react'
 
 const Navbar = () => {
   return (
- Navbar
     <div className=' flex justify-center absolute top-15 left-22 rounded-full text-black'>
       <div className='bg-white flex justify-between items-center w-[90vw] px-7 py-4 rounded-full'>
 
