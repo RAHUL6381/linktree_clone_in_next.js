@@ -1,27 +1,67 @@
-import React from 'react'
+"use client";
+import { useEffect, useState, useRef } from "react";
 
-const Navbar = () => {
+export default function Navbar() {
+  const [show, setShow] = useState(true);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      // ignore small scroll (prevents flicker)
+      if (Math.abs(currentScrollY - lastScrollY.current) < 10) return;
+
+      if (currentScrollY > lastScrollY.current) {
+        setShow(false); // scroll down
+      } else {
+        setShow(true); // scroll up
+      }
+
+      lastScrollY.current = currentScrollY;
+    };
+
+    window.addEventListener("scroll", handleScroll);
+
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   return (
-    <div className=' flex justify-center absolute top-15 left-22 rounded-full text-black'>
-      <div className='bg-white flex justify-between items-center w-[90vw] px-7 py-4 rounded-full'>
+    <nav
+      className={`fixed top-0 left-0 w-full z-50 
+      transition-transform duration-300
+      ${show ? "translate-y-0" : "-translate-y-full"}`}
+    >
+      <div className="flex justify-center mt-4">
+        <div className="bg-white/90 backdrop-blur-md shadow-md flex justify-between items-center w-[90vw] px-7 py-4 rounded-full">
 
-        <img loading="eager" src="https://cdn.prod.website-files.com/666255f7f2126f4e8cec6f8f/66634daccb34e6d65a41c76d_download.svg" alt="" className="nav-desktop-logo h-5 " __cpp="1"></img>
+          {/* Logo */}
+          <img
+            src="https://cdn.prod.website-files.com/666255f7f2126f4e8cec6f8f/66634daccb34e6d65a41c76d_download.svg"
+            alt="logo"
+            className="h-5"
+          />
 
-        <ul className='flex gap-7 w-[61%]'>
+          {/* Menu */}
+          <ul className="hidden md:flex gap-7 text-black ">
             <li>Products</li>
             <li>Templates</li>
             <li>Marketplace</li>
             <li>Learn</li>
             <li>Pricing</li>
-        </ul>
+          </ul>
 
-        <div>
-            <button className='bg-gray-200 px-5 py-3 rounded-md mr-2'>Log in</button>
-            <button className='bg-green-950 text-white px-5 py-3 rounded-3xl'>Sign up free</button>
+          {/* Buttons */}
+          <div className="flex items-center gap-2">
+            <button className="bg-gray-200 px-4 py-2 rounded-md">
+              Log in
+            </button>
+            <button className="bg-green-950 text-white px-5 py-2 rounded-full">
+              Sign up
+            </button>
+          </div>
         </div>
       </div>
-    </div>
-  )
+    </nav>
+  );
 }
-
-export default Navbar
