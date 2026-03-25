@@ -1,6 +1,17 @@
+"use client"
+import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+
 
 export default function Home() {
+  const [text, settext] = useState("")
+  const router = useRouter()
+  const createtree  = () => {
+    router.push(`/generate?handle=${text}`)
+  }
+  
   return (
     <main>
       <section className="bg-[#244f1a] min-h-screen flex justify-center items-center">
@@ -22,6 +33,8 @@ export default function Home() {
                 <div className="flex items-center bg-gray-200 px-5 py-4 rounded-xl w-[320px]">
                   <span className="text-gray-600 mr-1">linktr.ee/</span>
                   <input
+                    onChange={(e) => settext(e.target.value)}
+                    value={text}
                     type="text"
                     placeholder="yourname"
                     className="bg-transparent outline-none flex-1 text-black placeholder-gray-400"
@@ -29,7 +42,7 @@ export default function Home() {
                 </div>
 
                 {/* Button */}
-                <button className="bg-[#e9c0ea] text-black px-8 py-4 rounded-full font-medium hover:bg-[#be95be] transition">
+                <button onClick={()=> createtree()} className="bg-[#e9c0ea] text-black px-8 py-4 rounded-full font-medium hover:bg-[#be95be] transition">
                   Get started for free
                 </button>
               </div>

@@ -1,10 +1,13 @@
 "use client";
 import React, { useState } from "react";
 import { ToastContainer, toast } from "react-toastify";
+import { useSearchParams } from 'next/navigation';
 
 const page = () => {
+  const searchParams = useSearchParams()
+
   const [links, setlinks] = useState([{ linktext: "", link: "" }]);
-  const [handle, sethandle] = useState("");
+  const [handle, sethandle] = useState(searchParams.get("handle"));
   const [pic, setpic] = useState("");
 
   const handleChange = (index, link, linktext) => {
@@ -24,7 +27,7 @@ const page = () => {
   };
   // fetch----------------------------------------------
 
-  const submithandler = async (handle,links,pic) => {
+  const submithandler = async (handle, links, pic) => {
     const myHeaders = new Headers();
     myHeaders.append("Content-Type", "application/json");
 
@@ -34,7 +37,7 @@ const page = () => {
       pic: pic,
     });
 
-    console.log("raw--->",raw);
+    console.log("raw--->", raw);
 
     const requestOptions = {
       method: "POST",
@@ -45,8 +48,15 @@ const page = () => {
 
     const r = await fetch("http://localhost:3000/api/add", requestOptions);
     const result = await r.json();
-    toast(result.message)
-
+    console.log("result.success", result.success);
+    if (result.success == true) {
+      toast.success(result.message);
+      setlinks([{ linktext: "", link: "" }]);
+      sethandle("");
+      setpic("");
+    } else {
+      toast.error(result.message);
+    }
   };
 
   // ---------------------------------------------------
@@ -78,7 +88,16 @@ const page = () => {
                       <div
                         key={index}
                         className="flex gap-3 items-center my-1.5"
-                      >
+                        >
+                        <input
+                          type="text"
+                          placeholder="Enter link text"
+                          className="bg-gray-200 px-4 py-2 rounded-full outline-none w-40"
+                          onChange={(e) =>
+                            handleChange(index, item.link, e.target.value)
+                          }
+                          value={item.linktext}
+                        />
                         <input
                           type="text"
                           placeholder="Enter link"
@@ -89,17 +108,6 @@ const page = () => {
                           value={item.link}
                         />
 
-                        <input
-                          type="text"
-                          placeholder="Enter link text"
-                          className="bg-gray-200 px-4 py-2 rounded-full outline-none w-40"
-                          onChange={(e) =>
-                            handleChange(index, item.link, e.target.value)
-                          }
-                          value={item.linktext}
-                        />
-
-                        
                       </div>
                     );
                   })}
@@ -126,12 +134,13 @@ const page = () => {
                   value={pic}
                 />
               </div>
-            <button
-              onClick={() => submithandler(handle,links,pic)}
-              className="bg-gray-900 text-white px-4 py-1.5 rounded-full mt-3.5"
-            >
-              Create your BitTree
-            </button>
+              <button
+                disabled={pic == "" || handle=="" || links[0].linktext == ""}
+                onClick={() => submithandler(handle, links, pic)}
+                className="disabled:bg-gray-500 bg-gray-900 text-white px-4 py-1.5 rounded-full mt-3.5"
+              >
+                Create your BitTree
+              </button>
             </div>
           </div>
 
