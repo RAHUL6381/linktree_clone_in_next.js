@@ -7,8 +7,9 @@ const page = () => {
   const searchParams = useSearchParams()
 
   const [links, setlinks] = useState([{ linktext: "", link: "" }]);
-  const [handle, sethandle] = useState(searchParams.get("handle"));
+  const [handle, sethandle] = useState(searchParams.get("handle") || "");
   const [pic, setpic] = useState("");
+  const [des, setdes] = useState("");
 
   const handleChange = (index, link, linktext) => {
     setlinks((initiallinks) => {
@@ -27,7 +28,7 @@ const page = () => {
   };
   // fetch----------------------------------------------
 
-  const submithandler = async (handle, links, pic) => {
+  const submithandler = async (handle, links, pic, des) => {
     const myHeaders = new Headers();
     myHeaders.append("Content-Type", "application/json");
 
@@ -35,9 +36,8 @@ const page = () => {
       links: links,
       handle: handle,
       pic: pic,
+      des: des
     });
-
-    console.log("raw--->", raw);
 
     const requestOptions = {
       method: "POST",
@@ -123,20 +123,28 @@ const page = () => {
 
               <div>
                 <p className="font-semibold mb-2">
-                  Step 3: Add Picture and Finalize
+                  Step 3: Add Picture and Description
                 </p>
 
                 <input
                   type="text"
                   placeholder="Enter link to your Picture"
-                  className="bg-gray-200 px-4 py-2 rounded-full outline-none w-62.5"
+                  className="bg-gray-200 px-4 py-2 rounded-full outline-none w-62.5 my-1"
                   onChange={(e) => setpic(e.target.value)}
                   value={pic}
+                />
+
+                <input
+                  type="text"
+                  placeholder="Enter Description"
+                  className="bg-gray-200 px-4 py-2 rounded-full outline-none w-62.5 my-1"
+                  onChange={(e) => setdes(e.target.value)}
+                  value={des}
                 />
               </div>
               <button
                 disabled={pic == "" || handle=="" || links[0].linktext == ""}
-                onClick={() => submithandler(handle, links, pic)}
+                onClick={() => submithandler(handle, links, pic, des)}
                 className="disabled:bg-gray-500 bg-gray-900 text-white px-4 py-1.5 rounded-full mt-3.5"
               >
                 Create your BitTree

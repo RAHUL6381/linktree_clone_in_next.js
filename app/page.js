@@ -53,11 +53,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-
-      <section className="bg-blue-500 min-h-screen">
-        later section
-      </section>
     </main>
   );
 }
