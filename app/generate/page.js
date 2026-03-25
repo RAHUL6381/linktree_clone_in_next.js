@@ -1,23 +1,40 @@
-"use client"
+"use client";
 import React, { useState } from "react";
-  import { ToastContainer, toast } from 'react-toastify';
+import { ToastContainer, toast } from "react-toastify";
 
 const page = () => {
-  const [link, setlink] = useState("");
-  const [linktext, setlinktext] = useState("");
+  const [links, setlinks] = useState([{ linktext: "", link: "" }]);
   const [handle, sethandle] = useState("");
   const [pic, setpic] = useState("");
 
+  const handleChange = (index, link, linktext) => {
+    setlinks((initiallinks) => {
+      return initiallinks.map((item, inde) => {
+        if (index == inde) {
+          return { link, linktext };
+        } else {
+          return item;
+        }
+      });
+    });
+  };
+
+  const addLink = async (handle, linktext, link) => {
+    setlinks(links.concat([{ link: "", linktext: "" }]));
+  };
   // fetch----------------------------------------------
-  const addLink = async (handle,linktext,link) => {
+
+  const submithandler = async (handle,links,pic) => {
     const myHeaders = new Headers();
     myHeaders.append("Content-Type", "application/json");
 
     const raw = JSON.stringify({
-      link: link,
-      linktext: linktext,
+      links: links,
       handle: handle,
+      pic: pic,
     });
+
+    console.log("raw--->",raw);
 
     const requestOptions = {
       method: "POST",
@@ -30,16 +47,11 @@ const page = () => {
     const result = await r.json();
     toast(result.message)
 
-    sethandle("")
-    setlinktext("")
-    
   };
 
   // ---------------------------------------------------
-  const notify = () => toast("Wow so easy!");
   return (
     <div>
-      
       <section className="bg-[#e9c0ea] min-h-screen flex justify-center items-center">
         <div className="grid grid-cols-2 h-screen w-full">
           <div className="min-h-screen flex items-center justify-center p-10">
@@ -52,35 +64,53 @@ const page = () => {
                   type="text"
                   placeholder="choose your handler"
                   className="bg-gray-200 px-4 py-2 rounded-full w-62.5 outline-none"
-                  onChange={e=>sethandle(e.target.value)}
+                  onChange={(e) => sethandle(e.target.value)}
                   value={handle}
                 />
               </div>
 
               <div className="mb-6">
                 <p className="font-semibold mb-2">Step 2: Add Links</p>
+                {/* map  ---------------------------------------------------------------- */}
+                {links &&
+                  links.map((item, index) => {
+                    return (
+                      <div
+                        key={index}
+                        className="flex gap-3 items-center my-1.5"
+                      >
+                        <input
+                          type="text"
+                          placeholder="Enter link"
+                          className="bg-gray-200 px-4 py-2 rounded-full outline-none  w-40"
+                          onChange={(e) =>
+                            handleChange(index, e.target.value, item.linktext)
+                          }
+                          value={item.link}
+                        />
 
-                <div className="flex gap-3 items-center">
-                  <input
-                    type="text"
-                    placeholder="Enter link text"
-                    className="bg-gray-200 px-4 py-2 rounded-full outline-none w-40"
-                    onChange={e=>setlinktext(e.target.value)}
-                  value={linktext}
-                  />
+                        <input
+                          type="text"
+                          placeholder="Enter link text"
+                          className="bg-gray-200 px-4 py-2 rounded-full outline-none w-40"
+                          onChange={(e) =>
+                            handleChange(index, item.link, e.target.value)
+                          }
+                          value={item.linktext}
+                        />
 
-                  <input
-                    type="text"
-                    placeholder="Enter link"
-                    className="bg-gray-200 px-4 py-2 rounded-full outline-none  w-40"
-                    onChange={e=>setlink(e.target.value)}
-                  value={link}
-                  />
+                        
+                      </div>
+                    );
+                  })}
+                {/* map  ---------------------------------------------------------------- */}
 
-                  <button onClick={()=>addLink(handle,linktext,link)} className="bg-black text-white px-4 py-2 rounded-full">
-                    Add Link
-                  </button>
-                </div>
+                <button
+                  onClick={() => addLink()}
+                  className="bg-gray-700 text-white px-3 py-1.5 rounded-full mt-3.5"
+                >
+                  + Add Link
+                </button>
               </div>
 
               <div>
@@ -92,10 +122,16 @@ const page = () => {
                   type="text"
                   placeholder="Enter link to your Picture"
                   className="bg-gray-200 px-4 py-2 rounded-full outline-none w-62.5"
-                  onChange={e=>setpic(e.target.value)}
+                  onChange={(e) => setpic(e.target.value)}
                   value={pic}
                 />
               </div>
+            <button
+              onClick={() => submithandler(handle,links,pic)}
+              className="bg-gray-900 text-white px-4 py-1.5 rounded-full mt-3.5"
+            >
+              Create your BitTree
+            </button>
             </div>
           </div>
 
@@ -104,7 +140,7 @@ const page = () => {
           </div>
         </div>
       </section>
-        <ToastContainer />
+      <ToastContainer />
     </div>
   );
 };
